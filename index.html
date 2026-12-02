@@ -18,6 +18,12 @@
   :root { color-scheme: light; } :root[data-theme="dark"] { color-scheme: dark; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; } }
   #themeBtn { flex: none; }
+  #langBtn { flex: none; min-width: 72px; direction:ltr; }
+  html[dir="ltr"] body { direction:ltr; }
+  html[dir="ltr"] .top, html[dir="ltr"] .tabs { direction:ltr; }
+  html[dir="ltr"] .chip, html[dir="ltr"] .brand { direction:ltr; }
+  html[dir="ltr"] input, html[dir="ltr"] textarea, html[dir="ltr"] select { direction:ltr; text-align:left; }
+  html[dir="ltr"] .site-foot { direction:ltr; }
   .menu-pop { position: fixed; z-index: 300; min-width: 200px; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,.22); padding: 6px; }
   .menu-pop button { display: block; width: 100%; text-align: start; padding: 10px 12px; background: none; border: 0; border-radius: 6px; font: inherit; color: var(--text); cursor: pointer; }
   .menu-pop button:hover, .menu-pop button:focus-visible { background: var(--head); outline: none; }
@@ -176,15 +182,6 @@
   }
   @media (max-width: 560px) { .lp-nav .cta.me { padding: 5px 10px 5px 6px; font-size: .8rem; } .lp-nav .cta .hi { max-width: 24vw; } .lp-nav .cta.me { min-width: 0; flex: 0 1 auto; margin-inline-end: 8px; } .lp-facts-in { grid-template-columns: 1fr; gap: 10px; } }
   @media (max-width: 420px) { .tc { flex-basis: 100%; } }
-  /* Language switch: preserve a natural left-to-right layout in English. */
-  html[dir="ltr"] body { direction: ltr; }
-  html[dir="rtl"] body { direction: rtl; }
-  html[dir="ltr"] .chip { text-align: start; align-items: flex-start; }
-  html[dir="ltr"] .pm-nav button { text-align: left; }
-  #languageBtn { white-space: nowrap; flex: none; }
-  .goog-te-banner-frame, .skiptranslate iframe { display: none !important; }
-  body { top: 0 !important; }
-  .goog-te-gadget, .goog-logo-link { display: none !important; }
 
   /* ===== واجهة الطالب وولي الأمر ===== */
   body.pm { display: grid; grid-template-columns: 236px minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; grid-template-areas: "side strip" "side top" "side view" "side foot"; min-height: 100vh; }
@@ -523,8 +520,8 @@
     <div><div class="brand-name" id="schoolName">Magicode Language School</div><div class="brand-sub" id="termLine"></div></div>
   </div>
   <div class="tabwrap"><button class="tabarrow" id="tabRight" type="button" aria-label="Scroll right" hidden>›</button><nav class="tabs" id="tabs" aria-label="التنقل" hidden></nav><button class="tabarrow" id="tabLeft" type="button" aria-label="Scroll left" hidden>‹</button></div>
+  <button class="btn small" id="langBtn" type="button" aria-label="Switch language" title="Switch language">English</button>
   <button class="btn small" id="themeBtn" type="button" aria-label="Light / Dark mode" title="Light / Dark mode"></button>
-  <button class="btn small notranslate" id="languageBtn" type="button" aria-label="Switch language" title="Switch between Arabic and English">English</button>
   <div class="chip" id="meChip"></div>
 </header>
 <script>
@@ -540,56 +537,6 @@
 <footer class="site-foot" dir="ltr">Website designed &amp; developed by <a id="mgLink" href="#" onclick="var u=this.dataset.url;if(u){window.open(u,'_blank','noopener');}return false;" data-url="">MAGICODE</a></footer>
 <div id="toast" aria-live="polite"></div>
 <div id="modal"></div>
-<div id="google_translate_element" aria-hidden="true" style="position:fixed;left:-10000px;top:-10000px"></div>
-
-<script>
-(function () {
-  'use strict';
-  var root = document.documentElement;
-  var button = document.getElementById('languageBtn');
-  var current = 'ar';
-  try { current = localStorage.getItem('site-language') === 'en' ? 'en' : 'ar'; } catch (e) {}
-  function setPageDirection(lang) {
-    root.lang = lang;
-    root.dir = lang === 'en' ? 'ltr' : 'rtl';
-    document.body.classList.toggle('site-english', lang === 'en');
-    button.textContent = lang === 'en' ? 'العربية' : 'English';
-    button.setAttribute('aria-label', lang === 'en' ? 'Switch to Arabic' : 'Switch to English');
-    button.title = lang === 'en' ? 'Switch to Arabic' : 'Switch to English';
-    try { localStorage.setItem('site-language', lang); } catch (e) {}
-  }
-  function applyGoogleLanguage(lang, attempts) {
-    var combo = document.querySelector('.goog-te-combo');
-    if (combo) {
-      combo.value = lang;
-      combo.dispatchEvent(new Event('change', { bubbles: true }));
-      setPageDirection(lang);
-      return;
-    }
-    if (attempts > 0) setTimeout(function () { applyGoogleLanguage(lang, attempts - 1); }, 350);
-  }
-  window.googleTranslateElementInit = function () {
-    if (window.google && google.translate) {
-      new google.translate.TranslateElement({
-        pageLanguage: 'ar',
-        includedLanguages: 'ar,en',
-        autoDisplay: false
-      }, 'google_translate_element');
-      if (current === 'en') setTimeout(function () { applyGoogleLanguage('en', 20); }, 500);
-    }
-  };
-  button.addEventListener('click', function () {
-    current = current === 'ar' ? 'en' : 'ar';
-    setPageDirection(current);
-    applyGoogleLanguage(current, 20);
-  });
-  setPageDirection(current);
-  var gt = document.createElement('script');
-  gt.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-  gt.async = true;
-  document.head.appendChild(gt);
-})();
-</script>
 
 <script>
 (function () {
@@ -606,14 +553,14 @@ function h(tag, attrs, ...kids) {
     const v = attrs[k];
     if (v == null || v === false) continue;
     if (k === 'class') e.className = v;
-    else if (k === 'text') e.textContent = v;
+    else if (k === 'text') e.textContent = (typeof en === 'function' ? en(v) : v);
     else if (k === 'value') value = v;
     else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
     else e.setAttribute(k, v === true ? '' : v);
   }
   for (const kid of kids.flat(Infinity)) {
     if (kid == null || kid === false) continue;
-    e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    e.append(kid.nodeType ? kid : document.createTextNode(typeof en === 'function' ? en(kid) : String(kid)));
   }
   if (value !== undefined) e.value = value;
   return e;
@@ -710,7 +657,7 @@ function compute(s, vals) {            // vals: key -> number|null|undefined
    ===================================================================== */
 const S = {
   cfg: null, subjects: [], classes: {}, assign: {}, status: {}, staff: {}, locks: {},
-  me: null, isOwner: false, isEditor: false, names: {}, loaded: {}, fatal: null, revoked: false
+  me: null, isOwner: false, isEditor: false, names: {}, loaded: {}, fatal: null, revoked: false, lang: (() => { try { return localStorage.getItem('site-language') === 'en' ? 'en' : 'ar'; } catch(e) { return 'ar'; } })()
 };
 let db = null, userCap = null, dlCap = null;
 // حفظ آخر خطوة: النتائج والمعاينات بتفضل لما تتنقل بين الصفحات، والتبويب بيتفتح تاني بعد التحديث
@@ -737,7 +684,7 @@ const isStaff = () => role() === 'control';
 const isAdmin = () => role() === 'control';
 const isViewer = () => role() === 'admin';
 // واجهة الطلاب وأولياء الأمور بالإنجليزي البسيط، وباقي الحسابات عربي
-const T = (ar, en) => (S.parentMode ? en : ar);
+const T = (ar, en) => (S.lang === 'en' ? en : ar);
 const EN_WORDS = [['الفصل الدراسي الأول', 'First term'], ['الفصل الدراسي الثاني', 'Second term'], ['الترم الأول', 'First term'], ['الترم الثاني', 'Second term'],
   ['واجب ومواظبة', 'Homework & attendance'], ['اللغة العربية', 'Arabic'], ['اللغة الإنجليزية', 'English'], ['اللغة الانجليزية', 'English'], ['اللغة الفرنسية', 'French'], ['اللغة الألمانية', 'German'],
   ['الدراسات الاجتماعية', 'Social Studies'], ['التربية الدينية', 'Religion'], ['التربية الفنية', 'Art'], ['التربية الرياضية', 'PE'], ['الحاسب الآلي', 'Computer'], ['الكمبيوتر', 'Computer'],
@@ -760,7 +707,35 @@ function enName(x) {
     return r.charAt(0).toUpperCase() + r.slice(1);
   }).join(' ');
 }
-const en = x => { if (!S.parentMode) return x; let r = String(x == null ? '' : x); EN_WORDS.forEach(([a, b]) => { r = r.split(a).join(b); }); return r; };
+const UI_EN = {
+'تأكيد':'Confirm','إلغاء':'Cancel','حذف':'Delete','حذف نهائي':'Delete permanently','استعادة':'Restore','تم الاسترجاع.':'Restored.','تمت الاستعادة.':'Restored successfully.','تم حذف الطالب.':'Student deleted.','تم حذف المادة.':'Subject deleted.','تم حذف الفصل.':'Class deleted.','تم حذف الكشف.':'Grade sheet deleted.','تم تفريغ الدرجات.':'Grades cleared.','تم تفريغ السلة.':'Trash emptied.','السلة فاضية.':'The trash is empty.','جارٍ التحميل…':'Loading…','جارٍ الحفظ…':'Saving…','جارٍ تجهيز الملف…':'Preparing file…','حصل خطأ، حاول تاني.':'Something went wrong. Please try again.','الإيميل غير صالح.':'Invalid email address.','اكتب كلمة المرور.':'Enter your password.','كلمة المرور قصيرة جدًا (6 حروف على الأقل، ده حد Firebase).':'Password is too short (at least 6 characters).','الإيميل ده مستخدم قبل كده.':'This email is already in use.','تعذّر الاتصال بقاعدة البيانات. حدّث الصفحة.':'Could not connect to the database. Refresh the page.','مفيش اتصال بالإنترنت. / No internet connection.':'No internet connection.','تعذّر الحفظ. تأكد من الاتصال بالإنترنت.':'Could not save. Check your internet connection.','ليس لديك صلاحية لهذه الصفحة.':'You do not have permission to view this page.','ليس لديك صلاحية لهذا الإجراء (قواعد الأمان). لو الكشف معتمد ومقفول تواصل مع الكنترول.':'You do not have permission to perform this action. Contact the administrator if the sheet is locked.','ليس لديك صلاحية الكتابة هنا (راجع مستوى مشاركتك للصفحة).':'You do not have permission to edit here. Check your page access level.','تم سحب صلاحيتك على هذه الصفحة. تواصل مع إدارة النظام.':'Your access to this page has been revoked. Contact the system administrator.','تم سحب صلاحيتك على الصفحة.':'Your access to this page has been revoked.','لا يمكن التعرف على حسابك. افتح الصفحة من claude.ai بحسابك المدعو.':'Your account could not be identified. Open the page using your invited account.','حسابك غير مفعّل بعد':'Your account is not activated yet','إعداد النظام لأول مرة':'Initial system setup','اكتب بيانات المدرسة وابدأ. تقدر تعدّلها بعدين من الإعدادات.':'Enter the school details to get started. You can change them later in Settings.','النظام لم يُجهّز بعد. اطلب من إدارة النظام إكمال الإعداد.':'The system has not been set up yet. Ask the administrator to complete the setup.','متابعة الكشوف':'Grade Sheets','كشوفي':'My Sheets','الخطة الأسبوعية':'Weekly Plan','سجل التعديلات':'Activity Log','الفصول والطلاب':'Classes & Students','المواد':'Subjects','تكليف المعلمين':'Teacher Assignments','استيراد من ملف':'Import from File','أولياء الأمور':'Parents','سلة المحذوفات':'Trash','المستخدمون':'Users','الإعدادات':'Settings','تغيير كلمة المرور':'Change Password','الموقع':'Website','خروج':'Log out','مراقبة النظام':'System Viewer','إدارة النظام-كنترول':'System Admin / Controller','معلم':'Teacher','غير مفعّل':'Not Activated','مستخدم':'User','اسم الطالب':'Student Name','الطالب':'Student','الفصل':'Class','الفصول':'Classes','طالب':'Student','طلاب':'Students','مادة':'Subject','مواد':'Subjects','كشف':'Grade Sheet','درجات':'Grades','الدرجة':'Score','الاسم':'Name','اسم':'Name','إضافة':'Add','إضافة فصل':'Add Class','إضافة طالب':'Add Student','إضافة مادة':'Add Subject','حفظ':'Save','تعديل':'Edit','بحث':'Search','بحث…':'Search…','رجوع':'Back','التالي':'Next','السابق':'Previous','إغلاق':'Close','فتح':'Open','عرض':'View','تصدير':'Export','استيراد':'Import','تصدير Excel':'Export Excel','تصدير نتائج الفصل (Excel)':'Export Class Results (Excel)','تحميل':'Download','رفع':'Upload','اختر ملف الأول.':'Choose a file first.','الملف مش نسخة احتياطية للنظام.':'This file is not a system backup.','الملف مش نسخة صالحة.':'This is not a valid file.','تعذّر إنشاء ملف Excel، هنزّل نسخة CSV بدلًا منه.':'Could not create an Excel file. A CSV file will be downloaded instead.','تعذّر إنشاء ملف Excel.':'Could not create the Excel file.','النسبة %':'Percentage %','الإجمالي':'Total','المجموع':'Total','المجموع النهائي':'Final Total','الملاحظات':'Notes','ملاحظات':'Notes','التاريخ':'Date','اليوم':'Day','الأسبوع':'Week','الشهر':'Month','الفصل الدراسي':'Academic Term','الفصل الدراسي الأول':'First Term','الفصل الدراسي الثاني':'Second Term','الترم الأول':'First Term','الترم الثاني':'Second Term','العام الدراسي':'Academic Year','– العام الدراسي':'– Academic Year','الاسم بالكامل':'Full Name','رقم الهاتف':'Phone Number','رقم الموبايل':'Mobile Number','البريد الإلكتروني':'Email','كلمة المرور':'Password','كود الطالب':'Student Code','ولي الأمر':'Parent','ولي الأمر:':'Parent:','الطلاب':'Students','المعلم':'Teacher','المعلمين':'Teachers','المستخدمون':'Users','إدارة النظام':'System Administration','إدارة المدرسة':'School Administration','مراقبة النظام':'System Monitoring','كراسة':'Notebook','واجب ومواظبة':'Homework & Attendance','سلوك':'Behavior','اختبار مارس':'March Exam','اختبار أبريل':'April Exam','اختبار':'Exam','أسبوع':'Week','يناير':'January','فبراير':'February','مارس':'March','أبريل':'April','ابريل':'April','مايو':'May','يونيو':'June','يوليو':'July','أغسطس':'August','اغسطس':'August','سبتمبر':'September','أكتوبر':'October','اكتوبر':'October','نوفمبر':'November','ديسمبر':'December','اللغة العربية':'Arabic','اللغة الإنجليزية':'English','اللغة الانجليزية':'English','اللغة الفرنسية':'French','اللغة الألمانية':'German','الدراسات الاجتماعية':'Social Studies','التربية الدينية':'Religious Education','التربية الفنية':'Art','التربية الرياضية':'Physical Education','الحاسب الآلي':'Computer Studies','الكمبيوتر':'Computer','الرياضيات':'Mathematics','العلوم':'Science','الدراسات':'Social Studies','الموسيقى':'Music','إنجليزي':'English','انجليزي':'English','عربي':'Arabic','كشوف':'Sheets','ملخص الفصل':'Class Summary','تفريغ':'Clear','استرجاع':'Restore','العودة لحسابي':'Back to my account','عن المدرسة':'About the School','لا توجد بيانات':'No data available','لا يوجد':'None','اختر':'Select','اختر الفصل':'Select a class','اختر المادة':'Select a subject','كل الفصول':'All Classes','كل المواد':'All Subjects','الحالة':'Status','نشط':'Active','غير نشط':'Inactive','مقفل':'Locked','معتمد':'Approved','غير معتمد':'Not Approved','أرشفة':'Archive','حذف «':'Delete “','حذف المادة':'Delete Subject','حذف الفصل':'Delete Class','حذف طالب:':'Delete Student:','حذف مادة:':'Delete Subject:','حذف فصل:':'Delete Class:','السلة':'Trash','حذف نهائيًا من السلة؟':'Permanently delete from trash?','تم تفريغ السلة.':'Trash emptied.','البيانات':'Data','النسخة الاحتياطية':'Backup','النسخة الاحتياطية (الوضع المحلي)':'Backup (Local Mode)','أنا (وضع محلي)':'Me (Local Mode)','وضع محلي':'Local Mode','تسجيل الدخول':'Sign In','دخول':'Sign In','خروج':'Log out','الإيميل/الكود أو كلمة المرور غير صحيحة. / Wrong email, code or password.':'Incorrect email/code or password.','مفيش مواد متكلّف بيها معلمين في الفصل ده.':'No subjects have been assigned to teachers in this class.','لسه مفيش كشوف. أضف فصلًا وطلابًا وموادًا، وبعدين كلّف المعلمين من «تكليف المعلمين».':'There are no grade sheets yet. Add classes, students and subjects, then assign teachers.','لسه مفيش كشوف متكلّف بيها. تواصل مع الكنترول أو إدارة النظام.':'No grade sheets have been assigned yet. Contact the controller or system administrator.','اللي بتحذفه بيتحط هنا وتقدر ترجّعه. «حذف نهائي» بيمسحه من السلة.':'Deleted items appear here and can be restored. “Delete permanently” removes them from the trash.','البيانات محفوظة على الجهاز ده بس. نزّل نسخة بشكل دوري، وتقدر تستعيدها على أي جهاز.':'Data is saved on this device only. Download backups regularly; you can restore them on any device.','تم التعرف عليك باسم «':'You are signed in as “','». اطلب من إدارة النظام إضافتك كمعلم أو كنترول من صفحة المستخدمون.':'”. Ask the system administrator to add you as a teacher or controller from the Users page.','ليس لديك صلاحية على هذا الكشف.':'You do not have access to this grade sheet.','الكشف فاضي أصلًا.':'This grade sheet is already empty.','تم تفريغ الدرجات.':'Grades cleared.','اختر ملف الأول.':'Choose a file first.','مفيش مواد متكلّف بيها معلمين في الفصل ده.':'No teacher assignments found for this class.','النظام':'System','المدرسة':'School','اسم المدرسة':'School Name','الفصل الحالي':'Current Term','الإعدادات العامة':'General Settings','حفظ التغييرات':'Save Changes','تحديث':'Refresh','الصفحة الرئيسية':'Dashboard','الرئيسية':'Home'
+};
+const en = x => {
+  let r = String(x == null ? '' : x);
+  if (S.lang !== 'en') return r;
+  if (UI_EN[r] != null) return UI_EN[r];
+  EN_WORDS.forEach(([a, b]) => { r = r.split(a).join(b); });
+  // Common interface vocabulary for text assembled from multiple pieces.
+  const words = [['الطالب','Student'],['الطلاب','Students'],['الفصل','Class'],['الفصول','Classes'],['المادة','Subject'],['المواد','Subjects'],['الدرجات','Grades'],['درجة','Score'],['اسم','Name'],['حذف','Delete'],['إضافة','Add'],['تعديل','Edit'],['حفظ','Save'],['بحث','Search'],['إعدادات','Settings'],['المستخدمون','Users'],['المعلم','Teacher'],['المعلمين','Teachers'],['ولي الأمر','Parent'],['الأسبوع','Week'],['الشهر','Month'],['السنة','Year'],['اليوم','Day'],['الإجمالي','Total'],['المجموع','Total'],['الحالة','Status'],['ملاحظات','Notes'],['التاريخ','Date'],['رقم','Number'],['تحميل','Download'],['استيراد','Import'],['تصدير','Export'],['استعادة','Restore'],['أرشفة','Archive'],['سلة المحذوفات','Trash'],['الإعدادات','Settings'],['الصفحة الرئيسية','Dashboard'],['جارٍ التحميل','Loading'],['جارٍ الحفظ','Saving'],['غير موجود','Not found'],['لا يوجد','No'],['لا توجد','No'],['اختر','Select'],['تأكيد','Confirm'],['إلغاء','Cancel'],['نجاح','Success'],['خطأ','Error']];
+  words.forEach(([a,b]) => { r = r.split(a).join(b); });
+  return r;
+};
+function setSiteLanguage(lang) {
+  S.lang = lang === 'en' ? 'en' : 'ar';
+  try { localStorage.setItem('site-language', S.lang); } catch(e) {}
+  document.documentElement.lang = S.lang;
+  document.documentElement.dir = S.lang === 'en' ? 'ltr' : 'rtl';
+  document.body.classList.toggle('en-mode', S.lang === 'en');
+  const b = document.getElementById('langBtn'); if (b) b.textContent = S.lang === 'en' ? 'العربية' : 'English';
+  if (typeof renderAll === 'function') renderAll();
+}
+function translateRenderedText(root) {
+  if (S.lang !== 'en' || !root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(n => { const v = n.nodeValue; if (/[\u0600-\u06FF]/.test(v)) n.nodeValue = en(v); });
+  root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => ['placeholder','title','aria-label'].forEach(a => { const v=el.getAttribute(a); if(v && /[\u0600-\u06FF]/.test(v)) el.setAttribute(a,en(v)); }));
+};
 const classesSorted = () => Object.entries(S.classes).map(([id, c]) => ({ id, ...c })).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ar'));
 const subjectName = id => (S.subjects.find(s => s.id === id) || {}).name || '؟';
 const className = id => (S.classes[id] || {}).name || '؟';
@@ -1099,14 +1074,16 @@ document.addEventListener('focusout', () => {
 
 function header() {
   if (S.parentMode) { document.body.classList.add('pm'); pmSide(); }
-  $('#schoolName').textContent = S.parentMode ? (S.cfg ? schoolNameEn() : 'Magicode Language School') : (S.cfg ? schoolName() : 'Magicode Language School');
+  $('#schoolName').textContent = S.lang === 'en' ? (S.cfg ? schoolNameEn() : 'Magicode Language School') : (S.cfg ? schoolName() : 'Magicode Language School');
   $('#termLine').textContent = S.cfg ? (en(S.cfg.term || '') + (S.cfg.year ? ' – ' + S.cfg.year : '')) : '';
-  document.title = S.parentMode ? (S.cfg ? schoolNameEn() : 'Magicode Language School') : (S.cfg ? schoolName() : 'Magicode Language School');
+  document.title = S.lang === 'en' ? (S.cfg ? schoolNameEn() : 'Magicode Language School') : (S.cfg ? schoolName() : 'Magicode Language School');
   const spEl = document.querySelector('.strip-top .sp'); if (spEl) spEl.textContent = S.parentMode ? '' : 'Magicode Language School';
+  const langBtn = $('#langBtn'); if (langBtn) { langBtn.textContent = S.lang === 'en' ? 'العربية' : 'English'; langBtn.onclick = () => setSiteLanguage(S.lang === 'en' ? 'ar' : 'en'); }
+  document.documentElement.lang = S.lang || 'ar'; document.documentElement.dir = S.lang === 'en' ? 'ltr' : 'rtl'; document.body.classList.toggle('en-mode', S.lang === 'en');
   const chip = $('#meChip'); chip.innerHTML = '';
   if (S.me) {
-    const nm = S.me.name || nameOf(S.me.id) || 'مستخدم';
-    const rl = { admin: 'مراقبة النظام', control: 'إدارة النظام-كنترول', teacher: 'معلم', parent: (S.parentDoc && S.parentDoc.type === 's') ? 'Student' : 'Parent' }[role()] || 'غير مفعّل';
+    const nm0 = S.me.name || nameOf(S.me.id) || 'مستخدم'; const nm = S.lang === 'en' ? enName(nm0) : nm0;
+    const rl = en(({ admin: 'مراقبة النظام', control: 'إدارة النظام-كنترول', teacher: 'معلم', parent: (S.parentDoc && S.parentDoc.type === 's') ? 'Student' : 'Parent' }[role()] || 'غير مفعّل'));
     chip.append(h('b', { text: nm }), h('span', { text: rl }));
     if (S.fb) chip.append(h('div', { class: 'acts', style: 'justify-content:flex-end;margin-top:4px' },
       S.parentMode ? null : h('button', { class: 'btn small', type: 'button', text: 'تغيير كلمة المرور', onclick: (S.parentMode || isUserAcct()) ? changeMyPassword : async () => { try { await FB.authM.sendPasswordResetEmail(FB.auth, FB.email); toast('اتبعت رابط تغيير كلمة المرور على إيميلك.'); } catch (e) { toast(authErr(e), true); } } }),
@@ -1181,7 +1158,11 @@ function renderAll() {
   if (denied && restoredRoute) { restoredRoute = false; route = { name: 'dashboard' }; renderAll(); return; }
   if (denied) { v.append(h('div', { class: 'banner err', text: 'ليس لديك صلاحية لهذه الصفحة.' })); return; }
   v.append((pages[route.name] || pageDashboard)());
+  translateRenderedText(v);
 }
+
+// Keep newly rendered dynamic panels in the selected language.
+try { const langObserver = new MutationObserver(ms => { if (S.lang === 'en') ms.forEach(m => { m.addedNodes && m.addedNodes.forEach(n => { if (n.nodeType === 1) translateRenderedText(n); else if (n.nodeType === 3 && /[\u0600-\u06FF]/.test(n.nodeValue)) n.nodeValue = en(n.nodeValue); }); }); }); langObserver.observe(document.getElementById('view'), { childList:true, subtree:true }); } catch(e) {}
 
 /* ---------- لا دور / إعداد أولي ---------- */
 function pageNoRole() {

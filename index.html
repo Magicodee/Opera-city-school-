@@ -499,6 +499,14 @@
     .legend { margin-inline-start: 0; }
   }
   @media print { .strip-top, .top, .tabs, .acts, #toast { display: none !important; } .wrap { max-height: none; overflow: visible; } }
+
+  /* ===== English mode: mirror the RTL layout to LTR ===== */
+  html.xen .tabwrap { flex-direction: row-reverse; }
+  html.xen .tbl th, html.xen #grid th.r1, html.xen .setup .card, html.xen [style*="text-align:right"] { text-align: left !important; }
+  html.xen #grid th, html.xen #grid td { border-left: 0; border-right: 1px solid var(--line); }
+  html.xen #grid th.gs, html.xen #grid td.gs { border-left: 0; border-right: 2px solid var(--line-strong); }
+  html.xen #grid th.name { right: auto; left: 0; text-align: left !important; }
+  html.xen #grid td.stu { right: auto; left: 0; text-align: left !important; border-left: 0; border-right: 2px solid var(--line-strong); }
 </style>
 </head>
 <body>
@@ -2757,7 +2765,7 @@ const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onlo
 async function drawCertificate(d) {
   try { await Promise.all([document.fonts.load('800 60px Cairo'), document.fonts.load('600 30px Cairo'), document.fonts.load('400 30px Cairo')]); } catch (e) { /* تجاهل */ }
   const W = 1654, H = 2339, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d'); g.direction = 'rtl';
+  const g = cv.getContext('2d'); g.direction = document.documentElement.getAttribute('dir') === 'ltr' ? 'ltr' : 'rtl';
   const NAVY = '#141266', GOLD = '#c9a227', INK = '#1a1d3a', MUTED = '#5a6585', ROW = '#f3f6fc';
   const font = (w, sz) => w + ' ' + sz + 'px Cairo, Tahoma, Arial, sans-serif';
   const text = (t, x, y, f, color, align) => { g.font = f; g.fillStyle = color; g.textAlign = align || 'center'; g.textBaseline = 'middle'; g.fillText(String(t), x, y); };
@@ -3662,8 +3670,8 @@ init();
   var root = document.documentElement, btn = document.getElementById('langBtn');
   function apply(v) {
     on = v;
-    if (on) { root.setAttribute('dir', 'ltr'); root.setAttribute('lang', 'en'); if (obs) obs.disconnect(); walk(document.body); obs = null; start(); }
-    else { if (obs) { obs.disconnect(); obs = null; } restore(); if (!document.body.classList.contains('landing')) { root.setAttribute('dir', 'rtl'); root.setAttribute('lang', 'ar'); } }
+    if (on) { root.classList.add('xen'); root.setAttribute('dir', 'ltr'); root.setAttribute('lang', 'en'); if (obs) obs.disconnect(); walk(document.body); obs = null; start(); }
+    else { if (obs) { obs.disconnect(); obs = null; } restore(); root.classList.remove('xen'); if (!document.body.classList.contains('landing')) { root.setAttribute('dir', 'rtl'); root.setAttribute('lang', 'ar'); } }
     btn.textContent = on ? 'العربية' : 'English';
     try { localStorage.setItem('lang', on ? 'en' : 'ar'); } catch (e) {}
   }

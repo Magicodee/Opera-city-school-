@@ -1487,7 +1487,7 @@ function pageClasses() {
   return wrap;
 }
 
-function cleanName(s) { return String(s).replace(/^[\s\d٠-٩۰-۹\.\-\)\(،,:؛;]+/, '').replace(/\s+/g, ' ').trim(); }
+function cleanName(s) { return String(s).replace(/\bNo\.?\s*\d+\b|\bNo\.(?=\s|$)/gi, ' ').replace(/^[\s\d٠-٩۰-۹\.\-\)\(،,:؛;]+/, '').replace(/[\s\.،,:؛;\-]+$/g, '').replace(/\s+/g, ' ').trim(); }
 function pageClass() {
   const cid = route.cid, c = S.classes[cid];
   const wrap = h('div');
@@ -2225,8 +2225,8 @@ async function deletePairs(list, onProgress) {
 function groupPairs(items) {
   const m = new Map();
   items.forEach(c => {
-    const g = m.get(c.kid) || { kid: c.kid, sname: c.sname, cname: c.cname, pname: c.pname, pw: c.pw };
-    if (c.type === 's') { g.sUid = c.id; g.scode = c.login; } else { g.pUid = c.id; g.pcode = c.login; g.pname = c.pname || g.pname; }
+    const g = m.get(c.kid) || { kid: c.kid, sname: cleanName(c.sname || ''), cname: c.cname, pname: cleanName(c.pname || ''), pw: c.pw };
+    if (c.type === 's') { g.sUid = c.id; g.scode = c.login; } else { g.pUid = c.id; g.pcode = c.login; g.pname = cleanName(c.pname || g.pname || ''); }
     g.pw = c.pw || g.pw; m.set(c.kid, g);
   });
   return Array.from(m.values()).sort((a, b) => (a.cname || '').localeCompare(b.cname || '', 'ar') || (a.sname || '').localeCompare(b.sname || '', 'ar'));
